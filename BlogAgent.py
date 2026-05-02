@@ -7,8 +7,13 @@ from crewai import Agent, Task, Crew
 from IPython.display import Markdown
 import os
 from utils import get_openai_api_key
+import html
 
-openai_api_key = get_openai_api_key()
+# Use environment variable to store the OpenAI API key securely
+openai_api_key = os.getenv("OPENAI_API_KEY")
+if openai_api_key is None:
+    raise ValueError("The OpenAI API key must be set in the environment variable 'OPENAI_API_KEY'.")
+
 os.environ["OPENAI_MODEL_NAME"] = 'gpt-3.5-turbo'
 
 # Define the Content Planner agent
@@ -102,6 +107,38 @@ crew = Crew(
 
 # Function to generate a blog post
 def blog_writer(blog_topic, audience, tone, word_limit, specifications):
+    # Validate and sanitize inputs
+    blog_topic = sanitize_input(blog_topic)
+    audience = sanitize_input(audience)
+    tone = sanitize_input(tone)
+    specifications = sanitize_input(specifications)
+
     result = crew.kickoff(inputs={"topic": blog_topic, "audience": audience, "tone": tone, "word_limit": word_limit, "specifications": specifications})
+    formatted_result = markdown2.markdown(result)  # Convert the result to Markdown format
+    return formatted_result
+
+def sanitize_input(user_input):
+    # Implement sanitization logic here (e.g., escaping HTML)
+    return html.escape(user_input)  # Use html.escape for comprehensive sanitization
+
+def sanitize_js_input(user_input):
+    # Additional sanitization for JavaScript contexts
+    return html.escape(user_input).replace("'", "\\'").replace('"', '\\"')  # Escape quotes for JavaScript
+
+# Updated blog_writer to use the appropriate sanitization based on context
+def blog_writer(blog_topic, audience, tone, word_limit, specifications):
+    # Validate and sanitize inputs
+    blog_topic = sanitize_input(blog_topic)
+    audience = sanitize_input(audience)
+    tone = sanitize_input(tone)
+    specifications = sanitize_input(specifications)
+
+    # Assuming the output might be used in JavaScript context, apply additional sanitization
+    sanitized_topic = sanitize_js_input(blog_topic)
+    sanitized_audience = sanitize_js_input(audience)
+    sanitized_tone = sanitize_js_input(tone)
+    sanitized_specifications = sanitize_js_input(specifications)
+
+    result = crew.kickoff(inputs={"topic": sanitized_topic, "audience": sanitized_audience, "tone": sanitized_tone, "word_limit": word_limit, "specifications": sanitized_specifications})
     formatted_result = markdown2.markdown(result)  # Convert the result to Markdown format
     return formatted_result

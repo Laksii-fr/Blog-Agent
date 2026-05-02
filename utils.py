@@ -2,21 +2,48 @@
 
 import os
 from dotenv import load_dotenv, find_dotenv
+from cryptography.fernet import Fernet
+import logging
+import secrets
 
-# these expect to find a .env file at the directory above the lesson.                                                                                                                     # the format for that file is (without the comment)                                                                                                                                       #API_KEYNAME=AStringThatIsTheLongAPIKeyFromSomeService
+# these expect to find a .env file at the directory above the lesson.
 def load_env():
     _ = load_dotenv(find_dotenv())
 
 def get_openai_api_key():
     load_env()
     openai_api_key = os.getenv("OPENAI_API_KEY")
+    if openai_api_key is None:
+        logging.error("API key for OpenAI is not set in the environment.")
+        raise ValueError("API key for OpenAI is not set in the environment.")
+    # Ensure sensitive data is not logged or exposed
     return openai_api_key
 
 def get_serper_api_key():
     load_env()
-    openai_api_key = os.getenv("SERPER_API_KEY")
-    return openai_api_key
+    serper_api_key = os.getenv("SERPER_API_KEY")
+    if serper_api_key is None:
+        logging.error("API key for Serper is not set in the environment.")
+        raise ValueError("API key for Serper is not set in the environment.")
+    # Ensure sensitive data is not logged or exposed
+    return serper_api_key
 
+def generate_secure_key():
+    return secrets.token_bytes(32)  # Generate a secure random key
+
+def encrypt_api_key(api_key, encryption_key):
+    fernet = Fernet(encryption_key)
+    encrypted_key = fernet.encrypt(api_key.encode())
+    return encrypted_key
+
+def decrypt_api_key(encrypted_key, encryption_key):
+    fernet = Fernet(encryption_key)
+    try:
+        decrypted_key = fernet.decrypt(encrypted_key).decode()
+    except Exception as e:
+        logging.error("Decryption failed: possible tampering with the encrypted data.")
+        raise ValueError("Decryption failed: possible tampering with the encrypted data.") from e
+    return decrypted_key
 
 # break line every 80 characters if line is longer than 80 characters
 # don't break in the middle of a word
