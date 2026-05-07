@@ -15,7 +15,7 @@ app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
-word_limit=500
+word_limit = 500
 
 @app.get("/", response_class=HTMLResponse)
 async def read_item(request: Request):
@@ -43,19 +43,14 @@ async def process_input(request: ProcessRequest):
     tone = request.tone
     specifications = request.specifications 
 
-    logging.info(f"Received blog_topic: {blog_topic}, audience: {audience}, tone:{tone}, specifications: {specifications}")
+    logging.info("Received a request to process input.")
     
     try:
         # Call the blog_writer function
         processed_text = blog_writer(blog_topic, audience, tone, word_limit, specifications)
-        logging.info(f"Processed text: {processed_text}")
+        logging.info("Successfully processed the input.")
     except Exception as e:
         logging.error(f"Error processing request: {e}")
         raise HTTPException(status_code=500, detail="Internal server error")
     
     return {"processed_text": processed_text}
-'''
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
-'''

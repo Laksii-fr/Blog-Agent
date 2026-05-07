@@ -110,7 +110,7 @@
                 const data = await response.json();
                 
                 // Display the processed content
-                outputContent.innerHTML = `<p>${data.processed_text}</p>`;
+                outputContent.textContent = data.processed_text;
                 
                 // Clear the input fields
                 document.getElementById('blogTopicInput').value = '';
