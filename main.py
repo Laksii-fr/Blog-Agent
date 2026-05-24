@@ -15,7 +15,7 @@ app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
-word_limit=500
+word_limit = 500
 
 @app.get("/", response_class=HTMLResponse)
 async def read_item(request: Request):
@@ -24,7 +24,7 @@ async def read_item(request: Request):
 # Allow CORS for local development (adjust origins as needed)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Adjust this in production
+    allow_origins=["https://yourtrustedorigin.com"],  # Adjust this in production
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -43,7 +43,8 @@ async def process_input(request: ProcessRequest):
     tone = request.tone
     specifications = request.specifications 
 
-    logging.info(f"Received blog_topic: {blog_topic}, audience: {audience}, tone:{tone}, specifications: {specifications}")
+    # Redact sensitive information in logs
+    logging.info("Received blog_topic: [REDACTED], audience: [REDACTED], tone: [REDACTED], specifications: [REDACTED]")
     
     try:
         # Call the blog_writer function
@@ -54,8 +55,3 @@ async def process_input(request: ProcessRequest):
         raise HTTPException(status_code=500, detail="Internal server error")
     
     return {"processed_text": processed_text}
-'''
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
-'''

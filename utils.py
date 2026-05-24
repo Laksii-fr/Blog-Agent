@@ -10,12 +10,16 @@ def load_env():
 def get_openai_api_key():
     load_env()
     openai_api_key = os.getenv("OPENAI_API_KEY")
+    if openai_api_key is None:
+        raise ValueError("API key for OpenAI is not set in the environment variables.")
     return openai_api_key
 
 def get_serper_api_key():
     load_env()
-    openai_api_key = os.getenv("SERPER_API_KEY")
-    return openai_api_key
+    serper_api_key = os.getenv("SERPER_API_KEY")
+    if serper_api_key is None:
+        raise ValueError("API key for Serper is not set in the environment variables.")
+    return serper_api_key
 
 
 # break line every 80 characters if line is longer than 80 characters
